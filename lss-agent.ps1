@@ -17,6 +17,7 @@
 #===============================================================================
 $agent_path="${ENV:ProgramFiles}\labadmin\lss-agent"						# Agent program install path
 $agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"						# Agent program data path
+$log_path="${agent_data}\log.txt"                                           # Log directory path where save logs and scripts
 $scripts_path="${agent_data}\scripts"										# Downloaded scripts path stored
 $sshcmd="/opt/labadmin-script_server/lss-srv"							    # Labadmin script server command path in remote server
 $agent_version=Get-Content -LiteralPath "${agent_path}\version"				# Agent version
