@@ -47,7 +47,6 @@ if ((Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList" -Name "$agent_user" -Force
 }
 
-
 #===============================================================================
 #  REMOVE FILES
 #===============================================================================
