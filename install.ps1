@@ -70,6 +70,14 @@ if ($current_dir -ne $install_dir) {
     Write-Host "Labadmin installation directory matches install dir (using it)"
 }
 
+if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
+	Write-Host "`nAgent config file not found" -ForegroundColor Green
+	Write-Host "  * Creating custom config file: ${conf_dir}\conf\lss-agent.conf.ps1"
+	Write-Host "  * Edit config file: ${conf_dir}\conf\lss-agent.conf.ps1 and exec install again"
+	Copy-Item -LiteralPath "${install_dir}\templates\lss-agent.conf.ps1" -Destination $conf_dir -Recurse -Force -ErrorAction Stop
+}
+
+
 # Set key permissions
 $pk_file="${install_dir}\conf\id_lss-agent.pk"
 $acl=Get-Acl $pk_file
