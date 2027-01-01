@@ -44,7 +44,7 @@ if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 Set-LocalUser -Name $agent_user -PasswordNeverExpires:$true
 Add-LocalGroupMember -Member $agent_user -SID "S-1-5-32-544" -ErrorAction SilentlyContinue
 # Hide user from login screen:
-New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Force | New-ItemProperty -Name $agent_user -Value 0 -PropertyType DWord -Force
+$null = New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Force | New-ItemProperty -Name $agent_user -Value 0 -PropertyType DWord -Force
 
 
 #===============================================================================
