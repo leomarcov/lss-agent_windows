@@ -34,21 +34,17 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #  CREATE LOCAL USER FOR SCRIPT EXECUTION
 #===============================================================================
 Write-Host "`nCreating local user $agent_user" -ForegroundColor Green
+Write-Host "`nInsert $agent_user user credentials"
+while(!$agent_user_cred -OR $agent_user_cred.Username -ne $agent_user) { $agent_user_cred = Get-Credential -Credential $agent_user }
 if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
-	Write-Host "`nInsert $agent_user user credentials..." -ForegroundColor Green
-	while(!$agent_user_cred -OR $agent_user_cred.Username -ne $agent_user) { $agent_user_cred = Get-Credential -Credential $agent_user }
 	New-LocalUser -Name $agent_user -FullName "Labadmin Script Server Agent" -Password $agent_user_cred.Password
-    Set-LocalUser -Name $agent_user -PasswordNeverExpires:$true
-	Add-LocalGroupMember -Member $agent_user -SID "S-1-5-32-544"			# Add user to local Administrators group
-	# Hide user from login screen:
-	New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Force | New-ItemProperty -Name $agent_user -Value 0 -PropertyType DWord -Force
 } else {
-	if ((Get-LocalGroupMember -SID "S-1-5-32-544").SID.Value -notcontains (Get-LocalUser -Name $agent_user).SID.Value) {
-	    Write-Error "User $agent_user exists but is not a member of the Administrators group"
-		exit 1
-	}
-	Write-Host "User $agent_user exists and is a member of the Administrators group"
+	Write-Host "User $agent_user exists (using it)"
 }
+Set-LocalUser -Name $agent_user -PasswordNeverExpires:$true
+Add-LocalGroupMember -Member $agent_user -SID "S-1-5-32-544"			# Add user to local Administrators group
+# Hide user from login screen:
+New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Force | New-ItemProperty -Name $agent_user -Value 0 -PropertyType DWord -Force
 
 
 #===============================================================================
