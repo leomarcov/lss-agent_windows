@@ -70,13 +70,26 @@ if ($current_dir -ne $install_dir) {
     Write-Host "Labadmin installation directory matches install dir (using it)"
 }
 
+$err=$false
 if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
-	Write-Host "`nAgent config file not found" -ForegroundColor Green
+	Write-Host "`nERROR: Agent config file not found" -ForegroundColor Red
 	Write-Host "  * Creating custom config file: ${conf_dir}\conf\lss-agent.conf.ps1"
 	Write-Host "  * Edit config file: ${conf_dir}\conf\lss-agent.conf.ps1 and exec install again"
 	Copy-Item -LiteralPath "${install_dir}\templates\lss-agent.conf.ps1" -Destination $conf_dir -Recurse -Force -ErrorAction Stop
+	$err=$true
+} else {
+	Write-Host "`nAgent config file found" -ForegroundColor Green
 }
 
+if(!(Test-Path -LiteralPath "${conf_dir}\id_lss-agent.pk")) {
+	Write-Host "`nERROR: LSS SSH private key NOT found" -ForegroundColor Red
+	Write-Host "Copy LSS server SSH private key to: ${conf_dir}\id_lss-agent.pk and exec install again"
+	$err=$true
+} else {
+	Write-Host "`nLSS SSH private key found" -ForegroundColor Green
+}
+
+if($err) { exit 1 }
 
 # Set key permissions
 $pk_file="${install_dir}\conf\id_lss-agent.pk"
