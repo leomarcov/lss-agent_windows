@@ -23,7 +23,7 @@ $sshcmd="/opt/labadmin-script_server/lss-srv"							    # Labadmin script server
 $agent_version=Get-Content -LiteralPath "${agent_path}\version"				# Agent version
 
 # LOAD CONFIG VARIABLES
-. "${agent_data}\config.ps1"
+. "${agent_path}\conf\lss-agent.conf.ps1"
 
 
 #=== FUNCTION ==================================================================
