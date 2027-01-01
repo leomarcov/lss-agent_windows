@@ -34,20 +34,14 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #  CREATE LOCAL USER FOR SCRIPT EXECUTION
 #===============================================================================
 Write-Host "`nCreating local user $agent_user" -ForegroundColor Green
-# labadmin user not exists
 if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
-	# Generate random password
-	$bytes = New-Object byte[] 48
-	[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-	$password = ConvertTo-SecureString ([Convert]::ToBase64String($bytes)) -AsPlainText -Force
-
-	# Create user
-	New-LocalUser -Name $agent_user -FullName "Labadmin Script Server Agent" -Password $password
+	Write-Host "`nInsert $agent_user user credentials..." -ForegroundColor Green
+	while(!$agent_user_cred -OR $agent_user_cred.Username -ne $agent_user) { $agent_user_cred = Get-Credential -Credential $agent_user }
+	New-LocalUser -Name $agent_user -FullName "Labadmin Script Server Agent" -Password $agent_user_cred.Password
     Set-LocalUser -Name $agent_user -PasswordNeverExpires:$true
 	Add-LocalGroupMember -Member $agent_user -SID "S-1-5-32-544"			# Add user to local Administrators group
 	# Hide user from login screen:
 	New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Force | New-ItemProperty -Name $agent_user -Value 0 -PropertyType DWord -Force
-# labadmin user exists
 } else {
 	if ((Get-LocalGroupMember -SID "S-1-5-32-544").SID.Value -notcontains (Get-LocalUser -Name $agent_user).SID.Value) {
 	    Write-Error "User $agent_user exists but is not a member of the Administrators group"
@@ -60,7 +54,7 @@ if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 #===============================================================================
 #  COPY REPOSITORY
 #===============================================================================
-Write-Host "`nCreating directory: $install_dir ..." -ForegroundColor Green
+Write-Host "`nInstalling directory $install_dir" -ForegroundColor Green
 if ($current_dir -ne $install_dir) {
     if (Test-Path -LiteralPath $install_dir) {
         Remove-Item -LiteralPath $install_dir -Recurse -Force -ErrorAction Stop
@@ -106,16 +100,14 @@ Set-Acl -Path $pk_file -AclObject $acl
 #  INSTALL POSH-SSH
 #===============================================================================
 if(!(Get-Module Posh-SSH)) { 
-	Write-Host "`nInstalling Posh-SSH module..." -ForegroundColor Green
+	Write-Host "`nInstalling Posh-SSH module" -ForegroundColor Green
 	[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12		# ENABLE TLS 1.2
 	#Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Force -Verbose
 	Install-Module -Name Posh-SSH -Force
-	# Test connection: New-SSHSession -ComputerName 10.0.2.15 -Port 58889 -AcceptKey -Credential alumno 
-	# Test connection: New-SSHSession -ComputerName 10.0.2.15 -Port 58889 -AcceptKey -Credential alumno -KeyFile 'c:\windows\...'
 }
 
 #===============================================================================
 #  CREATE SCHEDULE JOB
 #===============================================================================
-Write-Host "`nRegistering scheduled job..." -ForegroundColor Green
+Write-Host "`nRegistering scheduled job" -ForegroundColor Green
 Start-Process powershell -Wait -Credential $agent_user_cred -ArgumentList "-File `"${agent_path}\lss-config-schedule.ps1`" -register"
