@@ -39,7 +39,7 @@ while(!$agent_user_cred -OR $agent_user_cred.Username -ne $agent_user) { $agent_
 if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 	New-LocalUser -Name $agent_user -FullName "Labadmin Script Server Agent" -Password $agent_user_cred.Password
 } else {
-	Set_LocalUser -Name $agent_user -Password $agent_user_cred.Password
+	Set-LocalUser -Name $agent_user -Password $agent_user_cred.Password
 	Write-Host "User $agent_user exists (using it)"
 }
 Set-LocalUser -Name $agent_user -PasswordNeverExpires:$true
