@@ -17,7 +17,7 @@
 #===============================================================================
 $current_dir=$PSScriptRoot
 $install_dir="${ENV:ProgramFiles}\labadmin\lss-agent"
-$conf_dir="${install_dir}/conf"
+$conf_dir="${install_dir}\conf"
 $agent_user="labadmin"
 
 
@@ -73,8 +73,8 @@ if ($current_dir -ne $install_dir) {
 $err=$false
 if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
 	Write-Host "`nERROR: Agent config file not found" -ForegroundColor Red
-	Write-Host "  * Creating custom config file: ${conf_dir}\conf\lss-agent.conf.ps1"
-	Write-Host "  * Edit config file: ${conf_dir}\conf\lss-agent.conf.ps1 and exec install again"
+	Write-Host "  * Creating custom config file: ${conf_dir}\lss-agent.conf.ps1"
+	Write-Host "  * Edit config file: ${conf_dir}\lss-agent.conf.ps1 and exec install again"
 	Copy-Item -LiteralPath "${install_dir}\templates\lss-agent.conf.ps1" -Destination $conf_dir -Recurse -Force -ErrorAction Stop
 	$err=$true
 } else {
