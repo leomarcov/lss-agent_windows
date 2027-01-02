@@ -1,5 +1,4 @@
 #Requires -RunAsAdministrator
-
 #===================================================================================
 # LABADMIN SCRIPT SERVER AGENT FOR WINDOWS
 #         FILE: lss-agent.ps1
@@ -10,14 +9,6 @@
 #      VERSION: 2026.09
 #      CREATED: 2022.06.28
 #=================================================================================== 
-
-#===============================================================================
-# CHECK USER SYSTEM
-#===============================================================================
-if (![Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) {
-    Write-Error 'LSS-AGENT must be executed as SYSTEM user`nTry executing: PsExec64.exe -s powershell.exe -NoProfile -File "$PSCommandPath"'
-    exit 1
-}
 
 #===============================================================================
 #  GLOBAL CONFIG VARIABLES
