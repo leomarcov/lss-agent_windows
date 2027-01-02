@@ -19,6 +19,7 @@ $current_dir=$PSScriptRoot
 $install_dir="${ENV:ProgramFiles}\labadmin\lss-agent"
 $conf_dir="${install_dir}\conf"
 $agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"
+$agent_file="${install_dir}\lss-agent.ps1"
 $agent_user="labadmin"
 
 
@@ -30,23 +31,6 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 	Write-Error "Must exec as Administrator"
 	exit 1
 }
-
-#===============================================================================
-#  CREATE LOCAL USER FOR SCRIPT EXECUTION
-#===============================================================================
-Write-Host "`nCreating local user $agent_user" -ForegroundColor Green
-Write-Host "Insert $agent_user user credentials"
-while(!$agent_user_cred -OR $agent_user_cred.Username -ne $agent_user) { $agent_user_cred = Get-Credential -Credential $agent_user }
-if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
-	New-LocalUser -Name $agent_user -FullName "Labadmin Script Server Agent" -Password $agent_user_cred.Password
-} else {
-	Set-LocalUser -Name $agent_user -Password $agent_user_cred.Password
-	Write-Host "User $agent_user exists (using it)"
-}
-Set-LocalUser -Name $agent_user -PasswordNeverExpires:$true
-Add-LocalGroupMember -Member $agent_user -SID "S-1-5-32-544" -ErrorAction SilentlyContinue
-# Hide user from login screen:
-$null = New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -Force | New-ItemProperty -Name $agent_user -Value 0 -PropertyType DWord -Force
 
 
 #===============================================================================
@@ -86,7 +70,7 @@ if(!(Test-Path -LiteralPath "${conf_dir}\id_lss-agent.pk")) {
 if($err) { exit 1 }
 
 # Set install dir permissions
-Write-Host "\nSetting install dir permissions to $install_dir" -ForegroundColor Green
+Write-Host "`nSetting install dir permissions to $install_dir" -ForegroundColor Green
 $pk_file="${install_dir}\conf\id_lss-agent.pk"
 $admins = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-544")
 $system = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-18")
@@ -109,8 +93,13 @@ if (!(Get-Module -Name Posh-SSH -ListAvailable | Where-Object { $_.ModuleBase -l
     Install-Module -Name Posh-SSH -Scope AllUsers -Force -ErrorAction Stop
 } else { Write-Host "Posh-SSH already installed" }
 
+
 #===============================================================================
-#  CREATE SCHEDULE JOB
+#  CREATE SCHEDULED TASK
 #===============================================================================
-Write-Host "`nRegistering scheduled job" -ForegroundColor Green
-Start-Process powershell -Wait -Credential $agent_user_cred -ArgumentList "-File `"${agent_path}\lss-config-schedule.ps1`" -register"
+Write-Host "`nRegistering scheduled task" -ForegroundColor Green
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument "-NoProfile -NonInteractive -File `"$agent_file`"" ` -WorkingDirectory $agent_path
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+$settings = New-ScheduledTaskSettingsSet -RunOnlyIfNetworkAvailable -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName "lss-agent" -Description "Labadmin Script Server Agent" Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
