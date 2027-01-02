@@ -18,5 +18,5 @@ git -c credential.helper= clone --depth 1 https://github.com/leomarcov/lss-agent
 
 ## Uninstall
 ```powershell
-
+& 'C:\Program Files\labadmin\lss-agent\uninstall.ps1'
 ```
