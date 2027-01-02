@@ -15,7 +15,7 @@
 # CHECK USER SYSTEM
 #===============================================================================
 if (![Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) {
-    Write-Error "LSS-AGENT must be executed as SYSTEM user"
+    Write-Error 'LSS-AGENT must be executed as SYSTEM user`nTry executing: PsExec64.exe -s powershell.exe -NoProfile -File "$PSCommandPath"'
     exit 1
 }
 
