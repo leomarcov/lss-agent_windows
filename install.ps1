@@ -61,7 +61,7 @@ if ($current_dir -ne $install_dir) {
     Write-Host "Labadmin installation directory matches install dir (using it)"
 }
 
-if (-not (Test-Path ($agent_data+"\log.txt"))) { New-Item -ItemType File -Path ($agent_data+"\log.txt") -Force }
+if (-not (Test-Path ("${agent_data}\log.txt"))) { New-Item -ItemType File -Path ("${agent_data}\log.txt") -Force }
 
 $err=$false
 if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
