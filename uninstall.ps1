@@ -19,14 +19,6 @@ $agent_path="${ENV:ProgramFiles}\labadmin\lss-agent"
 $agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"
 $agent_file="${agent_path}\lss-agent.ps1"
 
-#===============================================================================
-#  CHECK CREDENTIALS
-#===============================================================================
-# Run as admin
-if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))) {
-	Write-Error "Must exec as Administrator"
-	exit 1
-}
 
 #===============================================================================
 #  REMOVE SCHEDULED TASK
