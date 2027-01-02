@@ -34,7 +34,7 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #  CREATE LOCAL USER FOR SCRIPT EXECUTION
 #===============================================================================
 Write-Host "`nCreating local user $agent_user" -ForegroundColor Green
-Write-Host "`nInsert $agent_user user credentials"
+Write-Host "Insert $agent_user user credentials"
 while(!$agent_user_cred -OR $agent_user_cred.Username -ne $agent_user) { $agent_user_cred = Get-Credential -Credential $agent_user }
 if (-not (Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 	New-LocalUser -Name $agent_user -FullName "Labadmin Script Server Agent" -Password $agent_user_cred.Password
@@ -51,7 +51,7 @@ $null = New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Sp
 #===============================================================================
 #  COPY REPOSITORY
 #===============================================================================
-Write-Host "`nInstalling directory $install_dir" -ForegroundColor Green
+Write-Host "Installing directory $install_dir" -ForegroundColor Green
 if ($current_dir -ne $install_dir) {
     if (Test-Path -LiteralPath $install_dir) {
         Remove-Item -LiteralPath $install_dir -Recurse -Force -ErrorAction Stop
@@ -85,6 +85,7 @@ if(!(Test-Path -LiteralPath "${conf_dir}\id_lss-agent.pk")) {
 if($err) { exit 1 }
 
 # Set install dir permissions
+Write-Host "\nSetting install dir permissions to $install_dir" -ForegroundColor Green
 $pk_file="${install_dir}\conf\id_lss-agent.pk"
 $admins = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-544")
 $system = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-18")
@@ -97,15 +98,15 @@ Set-Acl -LiteralPath $install_dir -AclObject $acl
 icacls "${install_dir}\*" /reset /T /Q
 icacls ${install_dir} /setowner "*S-1-5-32-544" /T /Q
 
+
 #===============================================================================
 #  INSTALL POSH-SSH
 #===============================================================================
-if(!(Get-Module Posh-SSH)) { 
-	Write-Host "`nInstalling Posh-SSH module" -ForegroundColor Green
-	[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12		# ENABLE TLS 1.2
-	#Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Force -Verbose
-	Install-Module -Name Posh-SSH -Force
-}
+Write-Host "`nInstalling Posh-SSH module" -ForegroundColor Green
+if (!(Get-Module -Name Posh-SSH -ListAvailable | Where-Object { $_.ModuleBase -like "$env:ProgramFiles\WindowsPowerShell\Modules\*" })) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Install-Module -Name Posh-SSH -Scope AllUsers -Force -ErrorAction Stop
+} else { Write-Host "Posh-SSH already installed" }
 
 #===============================================================================
 #  CREATE SCHEDULE JOB
