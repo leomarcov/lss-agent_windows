@@ -23,16 +23,6 @@ $agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"
 
 
 #===============================================================================
-#  CHECK CREDENTIALS
-#===============================================================================
-# Run as admin (#Requires not found when load install from URL)
-if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))) {
-	Write-Error "Must exec as Administrator"
-	exit 1
-}
-
-
-#===============================================================================
 #  COPY REPOSITORY
 #===============================================================================
 Write-Host "Installing directory $agent_path" -ForegroundColor Green
