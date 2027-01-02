@@ -32,8 +32,8 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #  REMOVE SCHEDULED TASK
 #===============================================================================
 Write-Host "`nRemoving scheduled task..." -ForegroundColor Green
-if (Get-ScheduledTask -TaskName "lss-agent" -TaskPath "\" -ErrorAction SilentlyContinue) {
-    Unregister-ScheduledTask -TaskName "lss-agent" -TaskPath "\" -Confirm:$false
+if (Get-ScheduledTask -TaskName "lss-agent"  -ErrorAction SilentlyContinue) {
+    Unregister-ScheduledTask -TaskName "lss-agent" -Confirm:$false
 }
 
 #===============================================================================
