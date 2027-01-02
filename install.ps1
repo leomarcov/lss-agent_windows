@@ -18,6 +18,7 @@
 $current_dir=$PSScriptRoot
 $install_dir="${ENV:ProgramFiles}\labadmin\lss-agent"
 $conf_dir="${install_dir}\conf"
+$agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"
 $agent_user="labadmin"
 
 
