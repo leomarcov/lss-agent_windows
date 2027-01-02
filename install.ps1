@@ -75,7 +75,7 @@ $acl.SetAccessRuleProtection($true, $false)
 $acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
 $acl.SetOwner($admins)
 foreach ($sid in @($admins, $system)) {$acl.SetAccessRule([System.Security.AccessControl.FileSystemAccessRule]::new($sid, "FullControl","ContainerInherit,ObjectInherit","None", "Allow"))}
-Set-Acl -LiteralPath $agent_path -AclObject $acl
+Set-Acl -LiteralPath $agent_path -AclObject $acl -ErrorAction Stop
 icacls "${agent_path}\*" /reset /T /Q
 icacls ${agent_path} /setowner "*S-1-5-32-544" /T /Q
 
@@ -98,4 +98,4 @@ $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowe
 $trigger = New-ScheduledTaskTrigger -AtStartup
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -RunOnlyIfNetworkAvailable -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
-Register-ScheduledTask -TaskName "lss-agent" -Description "Labadmin Script Server Agent" Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
+Register-ScheduledTask -TaskName "lss-agent" -Description "Labadmin Script Server Agent" -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
