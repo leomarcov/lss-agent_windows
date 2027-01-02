@@ -90,7 +90,7 @@ icacls ${install_dir} /setowner "*S-1-5-32-544" /T /Q
 Write-Host "`nInstalling Posh-SSH module" -ForegroundColor Green
 if (!(Get-Module -Name Posh-SSH -ListAvailable | Where-Object { $_.ModuleBase -like "$env:ProgramFiles\WindowsPowerShell\Modules\*" })) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Install-Module -Name Posh-SSH -Scope AllUsers -Force -ErrorAction Stop
+    Install-Module -Name Posh-SSH -Scope AllUsers -Force
 } else { Write-Host "Posh-SSH already installed" }
 
 
