@@ -37,30 +37,27 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #===============================================================================
 Write-Host "Installing directory $agent_path" -ForegroundColor Green
 if ($current_dir -ne $agent_path) {
-    if (Test-Path -LiteralPath $agent_path) {
-        Remove-Item -LiteralPath $agent_path -Recurse -Force -ErrorAction Stop
-    }
+    if (Test-Path -LiteralPath $agent_path) { Remove-Item -LiteralPath $agent_path -Recurse -Force -ErrorAction Stop }
     Copy-Item -LiteralPath $current_dir -Destination $agent_path -Recurse -Force -ErrorAction Stop
 } else {
     Write-Host "Labadmin installation directory matches install dir (using it)"
 }
-
 if (-not (Test-Path ("${agent_data}\log.txt"))) { New-Item -ItemType File -Path ("${agent_data}\log.txt") -Force }
 
 $err=$false
-if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
+if(!(Test-Path -LiteralPath "${conf_path}\lss-agent.conf.ps1")) {
 	Write-Host "`nERROR: Agent config file not found" -ForegroundColor Red
-	Write-Host "  * Creating custom config file: ${conf_dir}\lss-agent.conf.ps1"
-	Write-Host "  * Edit config file: ${conf_dir}\lss-agent.conf.ps1 and exec install again"
-	Copy-Item -LiteralPath "${agent_path}\templates\lss-agent.conf.ps1" -Destination $conf_dir -Recurse -Force -ErrorAction Stop
+	Write-Host "  * Creating custom config file: ${conf_path}\lss-agent.conf.ps1"
+	Write-Host "  * Edit config file: ${conf_path}\lss-agent.conf.ps1 and exec install again"
+	Copy-Item -LiteralPath "${agent_path}\templates\lss-agent.conf.ps1" -Destination $conf_path -Recurse -Force -ErrorAction Stop
 	$err=$true
 } else {
 	Write-Host "`nAgent config file found" -ForegroundColor Green
 }
 
-if(!(Test-Path -LiteralPath "${conf_dir}\id_lss-agent.pk")) {
+if(!(Test-Path -LiteralPath "${conf_path}\id_lss-agent.pk")) {
 	Write-Host "`nERROR: LSS SSH private key NOT found" -ForegroundColor Red
-	Write-Host "Copy LSS server SSH private key to: ${conf_dir}\id_lss-agent.pk and exec install again"
+	Write-Host "Copy LSS server SSH private key to: ${conf_path}\id_lss-agent.pk and exec install again"
 	$err=$true
 } else {
 	Write-Host "`nLSS SSH private key found" -ForegroundColor Green
