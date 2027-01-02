@@ -38,6 +38,7 @@ Unregister-ScheduledTask -TaskPath "\Microsoft\Windows\PowerShell\ScheduledJobs\
 #===============================================================================
 #  DELETE LOCAL USER 
 #===============================================================================
+<#
 if ((Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 	Write-Host "`nDeleting local user $agent_path ..." -ForegroundColor Green
 	$localuser = Get-LocalUser -Name $agent_user
@@ -46,6 +47,7 @@ if ((Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 	$userprofile | Remove-CimInstance
 	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList" -Name "$agent_user" -Force
 }
+#>
 
 #===============================================================================
 #  REMOVE FILES
