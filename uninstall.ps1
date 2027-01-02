@@ -39,7 +39,6 @@ if (Get-ScheduledTask -TaskName "lss-agent" -TaskPath "\" -ErrorAction SilentlyC
 #===============================================================================
 #  REMOVE FILES
 #===============================================================================
-Write-Host "`nRemoving files on $agent_path and $agent_data ..." -ForegroundColor Green
 foreach ($dir in @($agent_data, $agent_path)) {
     if (Test-Path -LiteralPath $dir) {
         Write-Host "`nRemoving files on $dir ..." -ForegroundColor Green
