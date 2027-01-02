@@ -61,6 +61,8 @@ if ($current_dir -ne $install_dir) {
     Write-Host "Labadmin installation directory matches install dir (using it)"
 }
 
+if (-not (Test-Path ($agent_data+"\log.txt"))) { New-Item -ItemType File -Path ($agent_data+"\log.txt") -Force }
+
 $err=$false
 if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
 	Write-Host "`nERROR: Agent config file not found" -ForegroundColor Red
@@ -82,16 +84,18 @@ if(!(Test-Path -LiteralPath "${conf_dir}\id_lss-agent.pk")) {
 
 if($err) { exit 1 }
 
-# Set key permissions
+# Set install dir permissions
 $pk_file="${install_dir}\conf\id_lss-agent.pk"
-$acl=Get-Acl $pk_file
+$admins = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-544")
+$system = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-18")
+$acl=Get-Acl -LiteralPath $install_dir
 $acl.SetAccessRuleProtection($true, $false)
 $acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
-$adminsgrp_name=(New-Object System.Security.Principal.SecurityIdentifier 'S-1-5-32-544').Translate([type]'System.Security.Principal.NTAccount').value
-$acl.SetOwner((New-Object System.Security.Principal.Ntaccount($adminsgrp_name)))
-$acl.SetAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($adminsgrp_name,"FullControl", "Allow")))
-Set-Acl -Path $pk_file -AclObject $acl
-
+$acl.SetOwner($admins)
+foreach ($sid in @($admins, $system)) {$acl.SetAccessRule([System.Security.AccessControl.FileSystemAccessRule]::new($sid, "FullControl","ContainerInherit,ObjectInherit","None", "Allow"))}
+Set-Acl -LiteralPath $install_dir -AclObject $acl
+icacls "${install_dir}\*" /reset /T /Q
+icacls ${install_dir} /setowner "*S-1-5-32-544" /T /Q
 
 #===============================================================================
 #  INSTALL POSH-SSH
