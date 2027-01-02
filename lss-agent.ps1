@@ -103,9 +103,12 @@ function call_script_server {
 
 #### INITIALIZATION
 # Check server connection
-wait_connection		
+wait_connection
+# Create SSH TrustedStore
+$trusted_hosts = New-SSHMemoryTrustedHostStore
+New-SSHTrustedHost -HostName "${sshaddress}:${sshport}" -HostKeyName "ssh-ed25519" -Fingerprint $sshfingerprint -TrustedHostStore $trusted_hosts | Out-Null
 # Open SSH session
-$session = New-SSHSession -ComputerName $sshaddress -Port $sshport -Credential (New-Object System.Management.Automation.PSCredential($sshuser, (new-object System.Security.SecureString))) -KeyFile $sshprivatekey_path
+$session = New-SSHSession -ComputerName $sshaddress -Port $sshport -Credential (New-Object System.Management.Automation.PSCredential($sshuser, (new-object System.Security.SecureString))) -KeyFile $sshprivatekey_path -TrustedHostStore $trusted_hosts -ErrorOnUntrusted -ErrorAction Stop
 if(!$?) { log -Action "SSH" -Status "ERR" -Message "Error connecting to SSH Server"; exit $LASTEXITCODE }
 # Get default MAC address
 $mac = (Get-NetAdapter | Where-Object { $_.ifIndex -eq (Find-NetRoute -RemoteIPAddress 8.8.8.8)[1].ifIndex }).MacAddress
