@@ -18,7 +18,6 @@
 $agent_path="${ENV:ProgramFiles}\labadmin\lss-agent"
 $agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"
 $agent_file="${agent_path}\lss-agent.ps1"
-$agent_user="labadmin"
 
 #===============================================================================
 #  CHECK CREDENTIALS
