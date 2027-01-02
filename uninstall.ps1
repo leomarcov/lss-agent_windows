@@ -30,24 +30,12 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 }
 
 #===============================================================================
-#  REMOVE SCHEDULE JOB
+#  REMOVE SCHEDULED TASK
 #===============================================================================
 Write-Host "`nRemoving scheduled job..." -ForegroundColor Green
-Unregister-ScheduledTask -TaskPath "\Microsoft\Windows\PowerShell\ScheduledJobs\" -TaskName "lss-agent" -Confirm:$false 
-
-#===============================================================================
-#  DELETE LOCAL USER 
-#===============================================================================
-<#
-if ((Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
-	Write-Host "`nDeleting local user $agent_path ..." -ForegroundColor Green
-	$localuser = Get-LocalUser -Name $agent_user
-	$localuser | Remove-LocalUser
-	$userprofile = Get-CimInstance -Class Win32_UserProfile | Where-Object { $_.SID -eq $localuser.SID }
-	$userprofile | Remove-CimInstance
-	Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList" -Name "$agent_user" -Force
+if (Get-ScheduledTask -TaskName "lss-agent" -TaskPath "\" -ErrorAction SilentlyContinue) {
+    Unregister-ScheduledTask -TaskName "lss-agent" -TaskPath "\" -Confirm:$false
 }
-#>
 
 #===============================================================================
 #  REMOVE FILES
