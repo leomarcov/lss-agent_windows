@@ -16,11 +16,10 @@
 #  GLOBAL CONFIG VARIABLES
 #===============================================================================
 $current_dir=$PSScriptRoot
-$install_dir="${ENV:ProgramFiles}\labadmin\lss-agent"
-$conf_dir="${install_dir}\conf"
+$agent_path="${ENV:ProgramFiles}\labadmin\lss-agent"
+$agent_file="${agent_path}\lss-agent.ps1"
+$conf_path="${agent_path}\conf"
 $agent_data="${ENV:ALLUSERSPROFILE}\labadmin\lss-agent"
-$agent_file="${install_dir}\lss-agent.ps1"
-$agent_user="labadmin"
 
 
 #===============================================================================
@@ -36,12 +35,12 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #===============================================================================
 #  COPY REPOSITORY
 #===============================================================================
-Write-Host "Installing directory $install_dir" -ForegroundColor Green
-if ($current_dir -ne $install_dir) {
-    if (Test-Path -LiteralPath $install_dir) {
-        Remove-Item -LiteralPath $install_dir -Recurse -Force -ErrorAction Stop
+Write-Host "Installing directory $agent_path" -ForegroundColor Green
+if ($current_dir -ne $agent_path) {
+    if (Test-Path -LiteralPath $agent_path) {
+        Remove-Item -LiteralPath $agent_path -Recurse -Force -ErrorAction Stop
     }
-    Copy-Item -LiteralPath $current_dir -Destination $install_dir -Recurse -Force -ErrorAction Stop
+    Copy-Item -LiteralPath $current_dir -Destination $agent_path -Recurse -Force -ErrorAction Stop
 } else {
     Write-Host "Labadmin installation directory matches install dir (using it)"
 }
@@ -53,7 +52,7 @@ if(!(Test-Path -LiteralPath "${conf_dir}\lss-agent.conf.ps1")) {
 	Write-Host "`nERROR: Agent config file not found" -ForegroundColor Red
 	Write-Host "  * Creating custom config file: ${conf_dir}\lss-agent.conf.ps1"
 	Write-Host "  * Edit config file: ${conf_dir}\lss-agent.conf.ps1 and exec install again"
-	Copy-Item -LiteralPath "${install_dir}\templates\lss-agent.conf.ps1" -Destination $conf_dir -Recurse -Force -ErrorAction Stop
+	Copy-Item -LiteralPath "${agent_path}\templates\lss-agent.conf.ps1" -Destination $conf_dir -Recurse -Force -ErrorAction Stop
 	$err=$true
 } else {
 	Write-Host "`nAgent config file found" -ForegroundColor Green
@@ -70,18 +69,18 @@ if(!(Test-Path -LiteralPath "${conf_dir}\id_lss-agent.pk")) {
 if($err) { exit 1 }
 
 # Set install dir permissions
-Write-Host "`nSetting install dir permissions to $install_dir" -ForegroundColor Green
-$pk_file="${install_dir}\conf\id_lss-agent.pk"
+Write-Host "`nSetting install dir permissions to $agent_path" -ForegroundColor Green
+$pk_file="${agent_path}\conf\id_lss-agent.pk"
 $admins = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-544")
 $system = [System.Security.Principal.SecurityIdentifier]::new("S-1-5-18")
-$acl=Get-Acl -LiteralPath $install_dir
+$acl=Get-Acl -LiteralPath $agent_path
 $acl.SetAccessRuleProtection($true, $false)
 $acl.Access | ForEach-Object { $acl.RemoveAccessRule($_) }
 $acl.SetOwner($admins)
 foreach ($sid in @($admins, $system)) {$acl.SetAccessRule([System.Security.AccessControl.FileSystemAccessRule]::new($sid, "FullControl","ContainerInherit,ObjectInherit","None", "Allow"))}
-Set-Acl -LiteralPath $install_dir -AclObject $acl
-icacls "${install_dir}\*" /reset /T /Q
-icacls ${install_dir} /setowner "*S-1-5-32-544" /T /Q
+Set-Acl -LiteralPath $agent_path -AclObject $acl
+icacls "${agent_path}\*" /reset /T /Q
+icacls ${agent_path} /setowner "*S-1-5-32-544" /T /Q
 
 
 #===============================================================================
