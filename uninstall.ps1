@@ -33,7 +33,7 @@ if(!((New-Object Security.Principal.WindowsPrincipal([Security.Principal.Windows
 #  REMOVE SCHEDULE JOB
 #===============================================================================
 Write-Host "`nRemoving scheduled job..." -ForegroundColor Green
-Start-Process powershell -ArgumentList "-File `"${agent_path}\lss-config-schedule.ps1`" -unregister"
+Unregister-ScheduledTask -TaskPath "\Microsoft\Windows\PowerShell\ScheduledJobs\" -TaskName "lss-agent" -Confirm:$false 
 
 #===============================================================================
 #  DELETE LOCAL USER 
@@ -51,5 +51,9 @@ if ((Get-LocalUser -Name $agent_user -ErrorAction SilentlyContinue)) {
 #  REMOVE FILES
 #===============================================================================
 Write-Host "`nRemoving files on $agent_path and $agent_data ..." -ForegroundColor Green
-Remove-Item -Recurse -Force -Path $agent_data
-Remove-Item -Recurse -Force -Path $agent_path
+foreach ($dir in @($agent_data, $agent_path)) {
+    if (Test-Path -LiteralPath $dir) {
+        Write-Host "`nRemoving files on $dir ..." -ForegroundColor Green
+        Remove-Item -LiteralPath $dir -Recurse -Force
+    }
+}
